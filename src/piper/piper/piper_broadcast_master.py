@@ -5,6 +5,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool
+import sys
 import time
 import threading
 import argparse
@@ -385,8 +386,21 @@ class PiperRosNode(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    # ROS_DOMAIN_ID to run on. Defaults to 0 regardless of the ROS_DOMAIN_ID environment variable.
+    #   ros2 run piper piper_broadcast_master --domain-id 3
+    #   ros2 launch piper start_broadcast_piper.launch.py domain_id:=3
+    if args is None:
+        args = sys.argv
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('--domain-id', type=int, default=0,
+                        help='ROS_DOMAIN_ID to run this node on (0-232, default: 0)')
+    cli_args, _ = parser.parse_known_args(rclpy.utilities.remove_ros_args(args)[1:])
+    if not 0 <= cli_args.domain_id <= 232:
+        parser.error(f'--domain-id must be in 0-232, got {cli_args.domain_id}')
+
+    rclpy.init(args=args, domain_id=cli_args.domain_id)
     piper_single_node = PiperRosNode()
+    piper_single_node.get_logger().info(f"ROS_DOMAIN_ID is {cli_args.domain_id}")
     try:
         rclpy.spin(piper_single_node)
     except KeyboardInterrupt:

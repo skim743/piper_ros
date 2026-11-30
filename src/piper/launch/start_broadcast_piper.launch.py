@@ -35,12 +35,19 @@ def generate_launch_description():
         description='gripper'
     )
 
+    domain_id_arg = DeclareLaunchArgument(
+        'domain_id',
+        default_value='0',
+        description='ROS_DOMAIN_ID the broadcast node runs on (0-232).'
+    )
+
     # Define the node
     broadcast_node = Node(
         package='piper',
         executable='piper_broadcast_master',
         name='piper_broadcast_master',
         output='screen',
+        arguments=['--domain-id', LaunchConfiguration('domain_id')],
         parameters=[{
             'can_port': LaunchConfiguration('can_port'),
             'auto_enable': LaunchConfiguration('auto_enable'),
@@ -58,5 +65,6 @@ def generate_launch_description():
         auto_enable_arg,
         gripper_exist_arg,
         gripper_val_mutiple_arg,
+        domain_id_arg,
         broadcast_node
     ])
