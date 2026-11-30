@@ -146,7 +146,9 @@ class PiperRosNode(Node):
                         self.piper.GetArmLowSpdInfoMsgs().motor_5.foc_status.driver_enable_status and \
                         self.piper.GetArmLowSpdInfoMsgs().motor_6.foc_status.driver_enable_status
                     self.get_logger().info(f"Enable status:{enable_flag}")
-                    self.piper.EnableArm(7)
+                    # self.piper.EnableArm(7)
+                    while (not self.piper.EnablePiper()):
+                        time.sleep(0.1)
                     
                     # Prevent the new firmware from going crazy. Power the joints at their current positions.
                     msg = self.piper.GetArmJointMsgs()
@@ -156,8 +158,9 @@ class PiperRosNode(Node):
                     joint_state = msg.joint_state
                     self.piper.ModeCtrl(0x01, 0x01, 30, 0x00)
                     self.piper.JointCtrl(joint_state.joint_1, joint_state.joint_2, joint_state.joint_3, joint_state.joint_4, joint_state.joint_5, joint_state.joint_6)
-
                     self.piper.GripperCtrl(0, 1000, 0x01, 0)
+                    time.sleep(1.0) # Wait for the arm to stabilize
+
                     if(enable_flag):
                         self.__enable_flag = True
                     self.get_logger().info("--------------------")
